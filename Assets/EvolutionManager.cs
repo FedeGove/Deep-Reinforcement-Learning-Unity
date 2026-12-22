@@ -94,4 +94,17 @@ public class EvolutionManager : MonoBehaviour
         
         return best;
     }
+    
+    public StickmanAgent GetFollowTarget()
+    {
+        if (agents.Count > 0 && !agents[0].isDead) return agents[0];
+
+        StickmanAgent leader = null;
+        foreach (var a in agents)
+        {
+            if (!a.isDead && (leader == null || a.rb.position.x > leader.rb.position.x))
+                leader = a;
+        }
+        return leader;
+    }
 }

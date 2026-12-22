@@ -36,7 +36,7 @@ public class StickmanAgent : MonoBehaviour
         isDead = true;
         deathCause = cause;
 
-        if (cause == "body o testa a terra" || cause == "stinco")
+        if (cause == "body o testa a terra" || cause == "stinco" || cause == "nessun passo")
         {
             fitness -= 3f;   // cadere costa
         }
