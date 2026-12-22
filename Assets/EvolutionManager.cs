@@ -15,7 +15,7 @@ public class EvolutionManager : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        SpawnGeneration();
+        SpawnGeneration(null); 
     }
 
     // Update is called once per frames
@@ -24,18 +24,48 @@ public class EvolutionManager : MonoBehaviour
         if (AllDead())
         {
             StickmanAgent best = GetBest();
-            Debug.Log("Generazione " + generation + ", miglior fitness: " + best.fitness);
+            Debug.Log("Gen " + generation + ": fitness " + best.fitness + ", passi " + best.steps + ", morte: " + best.deathCause);
             // per ora basta stampare
-            enabled = false;
+            NeuralNetwork bestBrain = best.brain.Clone();
+
+            foreach (var agent in agents)
+            {
+                Destroy(agent.gameObject);
+            }
+            
+            agents.Clear();
+            generation++;
+            SpawnGeneration(bestBrain);
         }
     }
 
-    void SpawnGeneration()
+    void SpawnGeneration(NeuralNetwork parent)
     {
         for (int i = 0; i < populationSize; i++)
         {
-            var gameObject = Instantiate(stickmanPrefab, spawnPoint.position, Quaternion.identity);
-            agents.Add(gameObject.GetComponent<StickmanAgent>());
+            var clone = Instantiate(stickmanPrefab, spawnPoint.position, Quaternion.identity);
+            var agent = clone.GetComponent<StickmanAgent>();
+            agents.Add(agent);
+
+            if (parent != null)
+            {
+                agent.brain = parent.Clone();
+                if (i > 0) agent.brain.Mutate(0.1f, 0.3f);
+            }
+
+            foreach (var sr in clone.GetComponentsInChildren<SpriteRenderer>())
+            {
+                if (i == 0)
+                {
+                    sr.sortingOrder += 10;   // campione davanti
+                }
+                else
+                {
+                    Color c = sr.color;
+                    c.a = 0.05f;              // gli altri quasi trasparenti
+                    sr.color = c;
+                }
+            }
         }
     }
 
