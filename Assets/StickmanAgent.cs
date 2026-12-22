@@ -38,7 +38,7 @@ public class StickmanAgent : MonoBehaviour
 
         if (cause == "body o testa a terra" || cause == "stinco" || cause == "nessun passo")
         {
-            fitness -= 3f;   // cadere costa
+            fitness -= 6f;   // cadere costa
         }
         
         gameObject.SetActive(false);   // il morto sparisce
@@ -89,7 +89,7 @@ public class StickmanAgent : MonoBehaviour
         float rightShin = Mathf.Abs(Mathf.DeltaAngle(0, lowerRight.attachedRigidbody.rotation));
         float leftShin  = Mathf.Abs(Mathf.DeltaAngle(0, lowerLeft.attachedRigidbody.rotation));
 
-        if (rightShin > 65f || leftShin > 65f) Die("stinco");
+        if (rightShin > 80f || leftShin > 80f) Die("stinco");
 
         float distance = rb.position.x - startX;
         aliveTime += Time.fixedDeltaTime;

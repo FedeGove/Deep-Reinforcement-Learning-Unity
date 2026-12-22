@@ -23,23 +23,21 @@ public class EvolutionManager : MonoBehaviour
     {
         if (AllDead())
         {
-            StickmanAgent best = GetBest();
+            agents.Sort((a, b) => b.fitness.CompareTo(a.fitness));   // dal migliore al peggiore
+            StickmanAgent best = agents[0];
             Debug.Log("Gen " + generation + ": fitness " + best.fitness + ", passi " + best.steps + ", morte: " + best.deathCause);
-            // per ora basta stampare
-            NeuralNetwork bestBrain = best.brain.Clone();
 
-            foreach (var agent in agents)
-            {
-                Destroy(agent.gameObject);
-            }
-            
+            List<NeuralNetwork> parents = new List<NeuralNetwork>();
+            for (int i = 0; i < 10; i++) parents.Add(agents[i].brain.Clone());
+
+            foreach (var agent in agents) Destroy(agent.gameObject);
             agents.Clear();
             generation++;
-            SpawnGeneration(bestBrain);
+            SpawnGeneration(parents);
         }
     }
 
-    void SpawnGeneration(NeuralNetwork parent)
+    void SpawnGeneration(List<NeuralNetwork> parents)
     {
         for (int i = 0; i < populationSize; i++)
         {
@@ -47,10 +45,17 @@ public class EvolutionManager : MonoBehaviour
             var agent = clone.GetComponent<StickmanAgent>();
             agents.Add(agent);
 
-            if (parent != null)
+            if (parents != null)
             {
-                agent.brain = parent.Clone();
-                if (i > 0) agent.brain.Mutate(0.1f, 0.3f);
+                if (i == 0)
+                {
+                    agent.brain = parents[0].Clone();   // il campione, intatto
+                }
+                else
+                {
+                    agent.brain = parents[Random.Range(0, parents.Count)].Clone();
+                    agent.brain.Mutate(0.1f, Random.Range(0.05f, 0.5f));
+                }
             }
 
             foreach (var sr in clone.GetComponentsInChildren<SpriteRenderer>())
